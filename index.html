@@ -357,12 +357,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .who li{display:flex;align-items:center;gap:11px;padding:15px 17px;background:#fff;border:1px solid var(--line);
   border-radius:14px;box-shadow:var(--shadow-s);font-family:var(--f-disp);font-weight:700;font-size:14px;color:var(--ink);text-align:left}
 .who li .ic{width:21px;height:21px;color:var(--blue)}
-/* しめくくりは、いただいた版下の絵（いまはパソコン版だけ。携帯版は文字のまま） */
-.about-close-art{display:none;width:100%;height:auto;margin:clamp(24px,3.2vw,38px) auto 0}
-@media (min-width:960px){
-  .about-close-art{display:block}
-  .about-close,.who{display:none}
-}
+/* しめくくりは、いただいた版下の絵。パソコンと携帯で絵を分ける */
+.about-close,.who{display:none}
+.about-close-art,.about-close-sp{display:none;width:100%;height:auto;margin:clamp(24px,3.2vw,38px) auto 0}
+@media (min-width:960px){.about-close-art{display:block}}
+@media (max-width:959px){.about-close-sp{display:block;max-width:420px}}
 
 /* ===== アプリの画面 ===== */
 .shots{display:grid;gap:clamp(44px,6vw,76px)}
@@ -620,6 +619,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 
     <img class="about-close-art rise" src="assets/yoyaku-about-close.webp" width="1922" height="661" loading="lazy"
          alt="現場を止めない。手配で待たせない。それが、警備ONE予約です。建設現場の監督・担当者の方／道路工事・インフラ工事の方／警備を手配する立場の方">
+    <img class="about-close-sp rise" src="assets/yoyaku-about-close-sp.webp" width="1149" height="1307" loading="lazy"
+         alt="">
 
     <ul class="who rise">
       <li><svg class="ic" aria-hidden="true"><use href="#i-helmet"></use></svg>建設現場の監督・担当者の方</li>
