@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>警備ONE予約｜警備の依頼を、もっとかんたんに。</title>
+<meta name="description" content="警備ONE予約は、交通誘導警備を依頼したい方のためのアプリです。空き状況の確認から予約依頼、報告書の確認まで、スマホひとつでスムーズに。App Store／Google Play で無料配信中。">
+<link rel="canonical" href="https://keibi-one.jp/dev/yoyaku.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="警備ONE予約｜警備の依頼を、もっとかんたんに。">
+<meta property="og:description" content="空き状況の確認から予約依頼まで、スマホひとつでスムーズに。App Store／Google Play で無料配信中。">
+<meta property="og:image" content="https://keibi-one.jp/dev/assets/icon-yoyaku.png">
+<link rel="icon" href="assets/icon-yoyaku.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Archivo:wght@600;700&display=swap">
+
+<script>
+/* 読みこみ直したら、必ずページの先頭から。lp/index.html と同じ仕掛け。
+   <head> のいちばん早いところに置くこと。 */
+(function(){
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  function top(){
+    var de = document.documentElement, keep = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    de.style.scrollBehavior = keep;
+  }
+  top();
+  window.addEventListener('load', top);
+})();
+</script>
+
+<style>
+/* ===== 警備ONE予約 アプリ紹介ページ =====
+   見た目のもとは2つ。
+     ・配布中のチラシ（警備ONE予約）… 見出し・5つの特長・言いまわしはチラシのまま
+     ・lp/index.html（警備ONE の LP）… 色・書体・波・街並み・ふわっと出す動き
+   画像は assets/ を相対で見ている。/dev/ に置いてもそのまま動く。 */
+
+:root{
+  --blue:#1A6FE0;
+  --blue-d:#0B4FB0;
+  --blue-l:#4A9BFF;
+  --navy:#0A2E63;
+  --cyan:#00C2F3;
+  --yellow:#FFC93C;
+
+  --ink:#0B2545;
+  --ink-2:#3C5880;
+  --muted:#7B90AE;
+
+  --bg:#FFFFFF;
+  --sky:#EDF6FF;
+  --line:#D8E7F8;
+
+  --f-disp:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --f-lat:"Archivo",system-ui,sans-serif;
+
+  --hdr-h:clamp(62px,6vw,74px);
+  --r:18px;
+  --shadow:0 18px 40px -22px rgba(11,37,69,.35);
+  --shadow-s:0 10px 24px -16px rgba(11,37,69,.4);
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink-2);
+  font-family:var(--f-body);font-size:15.5px;line-height:1.9;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--f-disp);font-weight:900;line-height:1.45;color:var(--ink);margin:0}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+
+.wrap{
+  width:100%;max-width:1120px;margin-inline:auto;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
+}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* 帯 */
+.sec{position:relative;padding-block:clamp(56px,7.5vw,96px)}
+.sec--sky{background:var(--sky)}
+.sec--white{background:var(--bg)}
+.sec>.wrap{position:relative;z-index:1}
+
+/* 背景の風船 */
+.balloons{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.balloon{position:absolute;display:block;background:var(--bl,#E6F2FF);
+  border-radius:48% 52% 45% 55% / 52% 46% 54% 48%}
+.balloon--b{border-radius:54% 46% 52% 48% / 45% 55% 45% 55%}
+.balloon--round{border-radius:50%}
+.sky-balloon--a{right:-12%;top:-18%;width:46%;height:130%;--bl:#E3F0FF}
+.sky-balloon--b{left:-8%;bottom:-30%;width:30%;height:110%;--bl:#E8F4FF}
+
+/* 帯のあいだをつなぐ波 */
+.wv{position:absolute;left:0;right:0;top:0;line-height:0;transform:translateY(-99%);pointer-events:none}
+.wv svg{display:block;width:100%;height:clamp(30px,4.2vw,64px)}
+.wv--sky svg path{fill:var(--sky)}
+.wv--white svg path{fill:var(--bg)}
+
+/* 街並み */
+.skyline{position:absolute;left:0;right:0;bottom:0;z-index:1;line-height:0;pointer-events:none}
+.skyline svg{display:block;width:100%;height:clamp(60px,9vw,120px)}
+
+/* 共通パーツ */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--f-disp);font-weight:700;font-size:13.5px;color:var(--blue);letter-spacing:.04em}
+.eyebrow::before,.eyebrow::after{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;opacity:.55}
+.sec-head{text-align:center;margin-bottom:clamp(30px,4.5vw,48px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.sec-head h2{font-size:clamp(23px,3.6vw,36px);letter-spacing:-.01em}
+.sec-head p{color:var(--ink-2);font-size:14.5px;max-width:62ch;text-wrap:balance;word-break:auto-phrase}
+.hl{color:var(--blue)}
+/* チラシと同じ、黄色いマーカー */
+.mk{background:linear-gradient(transparent 58%,rgba(255,201,60,.72) 58%);padding-inline:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-s)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.br-pc{display:none}
+@media (min-width:920px){.br-pc{display:inline}}
+
+/* ===== ストアのバッジ =====
+   いただいたボタンの絵をそのまま置いている。白いふちが付いているので、
+   白い地でも濃い青の地でも、そのまま同じものが使える。 */
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(9px,1.3vw,18px)}
+.badge{display:block;line-height:0;width:clamp(176px,19vw,248px);
+  transition:transform .22s ease,filter .22s ease}
+.badge img{width:100%;height:auto;filter:drop-shadow(0 12px 20px rgba(11,27,46,.35))}
+.badge:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media (max-width:560px){
+  .badge{flex:1 1 0;width:auto;min-width:0;max-width:206px}
+}
+
+/* ===== ヘッダー ===== */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-bottom:1px solid transparent;
+  transition:box-shadow .3s ease,border-color .3s ease}
+.hdr.is-stuck{border-bottom-color:var(--line);box-shadow:0 6px 18px -14px rgba(11,37,69,.6)}
+.hdr .wrap{display:flex;align-items:center;gap:16px;height:var(--hdr-h);max-width:1280px}
+.hdr-yk{display:inline-grid;place-items:center;padding:3px 13px 4px;border-radius:10px;
+  background:linear-gradient(100deg,var(--blue-d),var(--blue-l));color:#fff;
+  font-family:var(--f-disp);font-weight:900;font-size:clamp(13px,1.3vw,16px);line-height:1.35}
+.hdr-logo{flex:none;display:flex;align-items:center;gap:9px}
+.hdr-logo img.mark{height:30px;width:30px;border-radius:8px;box-shadow:0 6px 12px -8px rgba(11,37,69,.7)}
+.hdr-logo img.word{height:clamp(22px,2.4vw,30px);width:auto;max-width:none}
+.hdr-cta{margin-left:auto;display:flex;gap:8px}
+.hdr-dl{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
+  background:linear-gradient(100deg,var(--blue-d),var(--blue-l));color:#fff;
+  font-family:var(--f-disp);font-weight:700;font-size:13px;white-space:nowrap;
+  box-shadow:0 12px 22px -14px rgba(11,79,176,.95);transition:transform .22s ease,filter .22s ease}
+.hdr-dl:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.hdr-dl .ic{width:17px;height:17px}
+.hdr-dl .t-short{display:none}
+@media (max-width:719px){
+  .hdr .wrap{gap:10px}
+  .hdr-dl{padding:8px 14px;font-size:12.5px;gap:6px}
+  .hdr-dl .ic{width:15px;height:15px}
+}
+@media (max-width:519px){
+  .hdr-dl .t-long{display:none}
+  .hdr-dl .t-short{display:inline}
+  .hdr-yk{padding:2px 9px 3px;font-size:12px}
+}
+
+/* ===== ヒーロー =====
+   地は、白から水色へ落ちるグラデに、ななめの光。
+   下のほうにだけ道路工事の写真をうっすら敷いて、交通誘導の現場らしさを出している。
+   文字のうしろは白く起こしてあるので、読みにくくならない。 */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+@media (min-width:1000px){.hero{display:flex;flex-direction:column;justify-content:center;min-height:clamp(650px,90vh,940px)}}
+.hero-bg{position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,#EDF6FF,#D7E9FF)}
+/* 地は、いただいた工事現場の写真。空が広いので、この上でも見出しが読める */
+.hero-bg::before{content:"";position:absolute;inset:0;
+  background:url("assets/yoyaku-hero-bg.webp") 50% 33%/cover no-repeat;opacity:.95}
+/* 左を白く起こして文字を読ませる／いちばん下を白く抜く／ななめの光 */
+.hero-bg::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(104deg,rgba(255,255,255,.58) 0 20%,rgba(255,255,255,.32) 36%,rgba(255,255,255,.04) 54%,rgba(255,255,255,0) 65%),
+    linear-gradient(180deg,rgba(255,255,255,0) 0 56%,rgba(255,255,255,.48) 86%,rgba(255,255,255,.84) 100%),
+    repeating-linear-gradient(106deg,rgba(255,255,255,0) 0 76px,rgba(255,255,255,.13) 76px 108px,rgba(255,255,255,0) 108px 200px)}
+@media (max-width:999px){
+  .hero-bg::before{background-position:64% 46%}
+  .hero-bg::after{background:
+    linear-gradient(180deg,rgba(255,255,255,.5) 0 42%,rgba(255,255,255,.3) 58%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.5) 92%,rgba(255,255,255,.82) 100%),
+    repeating-linear-gradient(106deg,rgba(255,255,255,0) 0 76px,rgba(255,255,255,.13) 76px 108px,rgba(255,255,255,0) 108px 200px)}
+}
+/* 写真が地になったので、うしろの丸はしまう */
+.hero .balloons{display:none}
+
+.hero .wrap{max-width:1280px}
+/* 下の余白は、次の帯の波（高さ最大64px）に隠れないぶんを確保する */
+.hero-in{position:relative;z-index:1;display:grid;padding-bottom:clamp(50px,6.4vw,88px);
+  column-gap:clamp(16px,2.6vw,34px);row-gap:clamp(14px,4vw,22px);
+  padding-top:clamp(10px,1.6vw,22px)}
+/* 620px以上：左に文字をぜんぶ積み、右に端末。
+   （この幅で「見出しだけ左・あとは下」にすると、左に大きな空きができてしまう） */
+@media (min-width:620px){
+  /* 1行目は中身ぶん、あまりは2行目へ。こうしないと、背の高い端末が
+     1行目まで押し広げて、見出しとカードのあいだに大きな空きができる */
+  .hero-in{grid-template-columns:1.12fr .88fr;grid-template-rows:auto auto auto 1fr auto;
+    align-items:start;row-gap:0}
+  .hero-copy{grid-column:1;grid-row:1}
+  .copy-cards{grid-column:1;grid-row:2;margin-top:clamp(14px,2vw,24px)}
+  .hero-rest{grid-column:1;grid-row:3;align-self:start;margin-top:clamp(14px,2vw,24px)}
+  .dl{margin-top:clamp(26px,3.4vw,46px)}
+  /* 動画は、あまった高さの下端へ。ボタンからしっかり離す */
+  .hero-video{grid-column:1;grid-row:4;align-self:end;justify-self:start;
+    transform-origin:left center;margin-top:clamp(48px,7vw,104px)}
+  .hero-note{grid-column:1 / -1;grid-row:5}
+  .phones{grid-column:2;grid-row:1 / span 4;align-self:center}
+}
+/* 619px以下（携帯）：左に見出しとリード、右に端末1台。
+   カードから下は幅いっぱいに落として、まんなか揃えでひとつながりに見せる */
+@media (max-width:619px){
+  /* 見出しは幅いっぱいに大きく出し、その下に カード｜端末 を並べる */
+  .hero-in{grid-template-columns:minmax(0,64fr) minmax(0,32fr);column-gap:2%;
+    grid-template-rows:auto auto auto auto auto;align-items:start}
+  .hero-copy{grid-column:1 / -1;grid-row:1;padding-top:2%}
+  .copy-lead{width:100%;max-width:none;margin-top:4%}
+  .copy-cards{grid-column:1;grid-row:2;margin-top:7%;align-self:start;width:100%;max-width:none}
+  /* 端末は、カードと動画の2行ぶんの高さに添わせる */
+  .phones{grid-column:2;grid-row:2 / span 2;align-self:start;margin-top:7%}
+  .hero-rest{grid-column:1 / -1;grid-row:3;
+    display:flex;flex-direction:column;align-items:center;gap:clamp(13px,3.6vw,22px)}
+  .hero-rest>*{margin-top:0}
+  .dl{width:100%;justify-content:center}
+  .badge{max-width:none}
+  /* 無料タグ → 動画 の順。動画はタグの下 */
+  /* 動画はカードの真下（左の列）。ボタンと無料タグはその下に全幅で */
+  .hero-video{grid-column:1;grid-row:3;justify-self:center;
+    transform-origin:center;margin-top:clamp(12px,3.6vw,20px)}
+  .hero-rest{grid-row:4}
+  .hero-note{grid-column:1 / -1;grid-row:5}
+}
+.hero-copy,.hero-rest{min-width:0}
+
+/* 左のかたまりは、いただいた版下の絵をそのまま使う。
+   「帯＋大見出し」「リード」「カード4枚」に切り分けてあるので、
+   せまい画面ではカードだけを 2×2 に組み替えられる。
+   もとの並びの比率（見出し1451 : リード1031 : カード列1229）はそのまま保っている。 */
+.copy-h1{line-height:0;width:100%;max-width:730px}
+.copy-h1 img{width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(11,37,69,.16))}
+.copy-lead{line-height:0;width:71.1%;max-width:519px;margin-top:.4%}
+.copy-lead img{width:100%;height:auto}
+.copy-cards{display:flex;gap:1.1%;width:84.7%;max-width:618px}
+.copy-cards li{flex:1 1 0;min-width:0;line-height:0}
+.copy-cards img{width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(11,37,69,.13))}
+@media (max-width:619px){
+  .copy-lead{width:100%;max-width:none;margin-top:3%}
+  .copy-cards{width:86%;max-width:none;flex-wrap:wrap;gap:5%}
+  .copy-cards li{flex:0 0 47.5%}
+}
+
+/* 白いだ円の中の「警備ONE 予約」。この下にストアのボタンを置く */
+.lockup{display:inline-flex;align-items:center;gap:clamp(10px,1.4vw,16px);
+  margin-top:clamp(18px,2.4vw,28px);padding:11px 28px 11px 16px;border-radius:999px;background:#fff;
+  box-shadow:0 22px 36px -22px rgba(11,37,69,.85)}
+.lockup img{height:clamp(26px,3.1vw,42px);width:auto;max-width:none}
+.lockup .yk{display:inline-grid;place-items:center;padding:4px 14px 5px;border-radius:11px;
+  background:linear-gradient(100deg,var(--blue-d),var(--blue-l));color:#fff;
+  font-family:var(--f-disp);font-weight:900;font-size:clamp(14px,1.7vw,21px);line-height:1.3}
+/* 携帯では、だ円の「警備ONE予約」は出さない（見出しと言っていることが重なるため）。
+   この打ち消しは、上の .lockup より後ろに置くこと */
+@media (max-width:619px){.lockup{display:none}}
+/* 携帯では、動画はカードの列の幅いっぱい。これも土台の指定より後ろに置くこと */
+@media (max-width:619px){.hero-video{width:100%}}
+
+/* 端末。2台を重ねずに並べ、すこし右へ寄せる */
+.phones{position:relative;display:flex;align-items:center;justify-content:flex-end;
+  gap:clamp(12px,1.7vw,24px);padding-right:clamp(0px,1.2vw,18px)}
+@media (max-width:999px){.phones{justify-content:center;padding-right:0}}
+/* 端末のわくは、いただいた画像に入っているので CSS では描かない */
+.ph{position:relative;flex:none;line-height:0}
+.ph img{width:100%;height:auto;display:block;
+  filter:drop-shadow(0 28px 44px rgba(6,26,54,.38))}
+.ph--main{width:clamp(206px,16.6vw,254px);z-index:2}
+.ph--sub{width:clamp(172px,13.8vw,212px);transform:translateY(22px);z-index:1}
+@media (max-width:1099px){.ph--sub{display:none}}
+@media (max-width:999px){
+  .ph--main{width:100%;max-width:272px}
+  .phones{padding-right:0;justify-content:center}
+}
+
+/* 隊長。端末の手前、左はじに立たせる */
+/* 隊長は、Google Play のボタンと端末のあいだ。
+   手を上げている絵なので、ボタンのほうへ少し傾けて指しているように見せる */
+.hero-dog{position:absolute;z-index:3;width:clamp(120px,12.5vw,182px);
+  left:auto;right:100%;margin-right:-1.3vw;bottom:2%;
+  /* この絵は左（ボタンのほう）へ手を伸ばしている。すこし傾けて指差しを強める */
+  transform:rotate(-6deg);transform-origin:bottom center;
+  filter:drop-shadow(0 16px 20px rgba(11,37,69,.32))}
+@media (max-width:999px){.hero-dog{display:none}}
+
+/* 動画の案内。ストアのボタンの下に、すこし斜めに貼る */
+.hero-video{display:block;line-height:0;width:clamp(238px,25vw,352px);
+  transform:rotate(-5deg);
+  transition:transform .22s ease,filter .22s ease}
+.hero-video img{width:100%;height:auto;filter:drop-shadow(0 12px 20px rgba(11,37,69,.22))}
+.hero-video:hover{transform:rotate(-5deg) translateY(-3px);filter:brightness(1.06)}
+.hero-note{position:relative;z-index:1;display:flex;justify-content:center;line-height:0;
+  padding-top:clamp(10px,1.6vw,20px)}
+.hero-note img{width:min(100%,632px);height:auto}
+
+/* ===== 動画 =====
+   トップと「できること」のあいだ。動画は Cloudflare R2 に置いてあるものを読む。
+   preload="none" … 押すまで1バイトも読まない（200MBほどあるため）。
+   16:9 の枠は .video が持っているので、大きさの指定は要らない。 */
+.video-title{display:block;width:100%;max-width:760px;height:auto;margin:0 auto;
+  filter:drop-shadow(0 10px 18px rgba(11,37,69,.16))}
+.video{position:relative;aspect-ratio:16/9;max-width:900px;margin-inline:auto;
+  border-radius:22px;overflow:hidden;background:#0A2E63;
+  box-shadow:0 34px 60px -30px rgba(11,37,69,.6)}
+.video video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+
+/* ===== 5つの特長（チラシの帯） ===== */
+.points{display:grid;gap:14px}
+@media (min-width:560px){.points{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){.points{grid-template-columns:repeat(5,1fr);gap:12px}}
+.point{position:relative;padding:54px 16px 24px;text-align:center;background:#fff;
+  border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-s)}
+.point-ic{position:absolute;left:50%;top:-34px;transform:translateX(-50%);
+  width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(160deg,#3F93EE,var(--blue) 45%,var(--blue-d));
+  box-shadow:0 14px 24px -12px rgba(11,79,176,.85),0 0 0 5px #fff}
+.point-ic .ic{width:38px;height:38px;stroke-width:1.7}
+.points{margin-top:46px}
+.point b{display:block;font-family:var(--f-disp);font-weight:900;color:var(--ink);
+  font-size:clamp(16px,1.5vw,18.5px);line-height:1.5}
+.point p{margin-top:10px;font-size:13px;line-height:1.8;color:var(--ink-2)}
+
+/* ===== アプリについて ===== */
+.about{max-width:760px;margin:0 auto;text-align:center}
+.about-icon{width:92px;height:92px;margin:0 auto 18px;border-radius:24px;box-shadow:0 18px 30px -18px rgba(11,37,69,.7)}
+.about-body{margin-top:22px}
+.about-body p{margin-top:1.05em;text-align:left;font-size:15px}
+.about-body p:first-child{margin-top:0}
+.about-close{margin-top:1.7em;font-family:var(--f-disp);font-weight:700;color:var(--ink);
+  font-size:clamp(16px,1.6vw,21px);line-height:1.85}
+.who{display:grid;gap:12px;margin-top:clamp(26px,3.4vw,38px)}
+@media (min-width:720px){.who{grid-template-columns:repeat(3,1fr)}}
+.who li{display:flex;align-items:center;gap:11px;padding:15px 17px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow-s);font-family:var(--f-disp);font-weight:700;font-size:14px;color:var(--ink);text-align:left}
+.who li .ic{width:21px;height:21px;color:var(--blue)}
+
+/* ===== アプリの画面 ===== */
+.shots{display:grid;gap:clamp(44px,6vw,76px)}
+.shot{display:grid;gap:clamp(20px,3vw,40px);align-items:center}
+@media (min-width:860px){
+  .shot{grid-template-columns:1fr .78fr}
+  .shot:nth-child(even) .shot-art{order:-1}
+}
+.shot-num{display:inline-block;font-family:var(--f-lat);font-weight:700;font-size:13px;letter-spacing:.14em;
+  color:var(--blue);padding-bottom:4px;border-bottom:2px solid rgba(26,111,224,.3)}
+.shot h3{margin-top:14px;font-size:clamp(19px,2.3vw,26px);line-height:1.55}
+.shot p{margin-top:13px;font-size:14.5px}
+.shot-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.shot-tags span{padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  font-family:var(--f-disp);font-weight:700;font-size:12px;color:var(--blue-d)}
+.shot-art{display:flex;justify-content:center}
+.shot-art img{width:min(258px,66vw);height:auto;filter:drop-shadow(0 26px 34px rgba(11,37,69,.28))}
+
+/* ===== できること（細かい一覧） ===== */
+.can{display:grid;gap:10px;max-width:900px;margin:0 auto}
+@media (min-width:720px){.can{grid-template-columns:repeat(2,1fr);gap:10px 22px}}
+.can li{display:flex;gap:11px;align-items:flex-start;padding:13px 16px;background:#fff;
+  border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-s);font-size:14px;line-height:1.75}
+.can li .ic{width:20px;height:20px;margin-top:3px;color:var(--blue)}
+.can b{font-family:var(--f-disp);font-weight:900;color:var(--ink);margin-right:.4em}
+
+/* ===== 使い方 ===== */
+.flow{display:grid;gap:14px}
+@media (min-width:720px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.flow{grid-template-columns:repeat(4,1fr)}}
+.flow li{position:relative;padding:26px 20px 22px;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow-s)}
+.flow-n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-l));color:#fff;
+  font-family:var(--f-lat);font-weight:700;font-size:15px;
+  box-shadow:0 10px 18px -12px rgba(26,111,224,.9)}
+.flow b{display:block;margin:13px 0 7px;font-family:var(--f-disp);font-weight:900;font-size:15.5px;color:var(--ink);line-height:1.6}
+.flow p{font-size:13.5px;line-height:1.85}
+
+/* ===== よくある質問 ===== */
+.faq{max-width:860px;margin:0 auto;display:grid;gap:11px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-s);overflow:hidden}
+.faq summary{display:flex;align-items:flex-start;gap:11px;padding:17px 20px;cursor:pointer;list-style:none;
+  font-family:var(--f-disp);font-weight:700;font-size:15px;color:var(--ink);line-height:1.65}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"Q";flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:1px;
+  border-radius:8px;background:var(--sky);color:var(--blue);font-family:var(--f-lat);font-size:13px}
+.faq summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;margin-top:8px;
+  border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s ease}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq-a{padding:0 20px 19px 55px;font-size:14px;line-height:1.95}
+.faq-a a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+
+/* ===== ダウンロード（チラシの一番下の帯） ===== */
+.cta{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(140deg,#0A2E63,#1A6FE0 55%,#2E9BE8);
+  padding-block:clamp(56px,8vw,92px) clamp(96px,11vw,140px)}
+.cta .wrap{position:relative;z-index:2;text-align:center}
+.cta-icon{width:88px;height:88px;margin:0 auto 18px;border-radius:23px;box-shadow:0 18px 30px -16px rgba(0,16,40,.8)}
+.cta h2{color:#fff;font-size:clamp(24px,3.6vw,38px);line-height:1.5}
+.cta h2 .y{color:var(--yellow)}
+.cta p{margin-top:14px;color:#D4E6FF;font-size:14.5px}
+.cta .dl{justify-content:center;margin-top:28px}
+.cta-note{margin-top:18px;font-size:12.5px;color:#BCD3F2}
+.cta-note a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.cta-mascot{position:absolute;z-index:2;
+  left:max(18px, calc((100% - 1120px) / 2 + 18px));
+  bottom:0;width:clamp(80px,9vw,120px);
+  filter:drop-shadow(0 12px 16px rgba(0,16,40,.45))}
+@media (max-width:980px){.cta-mascot{display:none}}
+.cta .skyline svg path{fill:rgba(255,255,255,.18)}
+
+/* ===== フッター ===== */
+.ft{background:#071E42;color:#9FB6D6;padding-block:34px;font-size:12.5px}
+.ft .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ft-logo img{height:24px;width:auto}
+.ft-links{display:flex;flex-wrap:wrap;gap:16px}
+.ft a:hover{color:#fff}
+.ft small{display:block;margin-top:10px;color:#6E89B0;font-size:11.5px}
+
+/* スクロールでふわっと出す */
+.rise{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rise{opacity:0;transform:translateY(18px)}
+.js .rise.is-in{opacity:1;transform:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rise{opacity:1;transform:none}
+  .badge:hover,.hdr-dl:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 使いまわす絵 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+
+  <!-- チラシの丸アイコンに合わせた線の絵 -->
+  <symbol id="i-cal-check" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.6"/><path d="M3 10h18M8 2.6v4.2M16 2.6v4.2M8.6 15.3l2.4 2.4 4.4-4.8"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 24 24"><rect x="5.6" y="2.4" width="10.6" height="15.4" rx="2.4"/><path d="M5.6 6h10.6M5.6 14.4h4.2"/><path d="M14.6 13.6v4.6l1.9-1 2.4 3.4 2.1-1.5-2.4-3.3 1.9-1z"/></symbol>
+  <symbol id="i-doc-check" viewBox="0 0 24 24"><path d="M14.4 2.6H7A2.4 2.4 0 004.6 5v14A2.4 2.4 0 007 21.4h10A2.4 2.4 0 0019.4 19V7.6z"/><path d="M14.4 2.6v5h5M8.4 11.6h4.4M8.4 15h2.6"/><path d="M13.6 16.8l1.8 1.8 3.4-3.6"/></symbol>
+  <symbol id="i-clock24" viewBox="0 0 24 24"><path d="M20.6 12a8.6 8.6 0 11-2.6-6.1"/><path d="M18.4 2.6v3.6h-3.6"/><path d="M12 6.8V12l3.2 2"/></symbol>
+  <symbol id="i-hands" viewBox="0 0 24 24"><path d="M2.6 9.6l3.2-2.4 3.6 1h2.8l3.6-1 3.6 2.4"/><path d="M8.4 8.2l-3 3.4a1.7 1.7 0 002.4 2.4l1.4-1.3 1.6 1.5a1.6 1.6 0 002.3 0l.5-.5 1.5 1.3a1.6 1.6 0 002.2-2.3l-3.5-3.4"/><path d="M2.6 9.6v5.8M21.4 9.6v5.8"/></symbol>
+
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4.6-4.6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10.5M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-helmet" viewBox="0 0 24 24"><path d="M3.5 16.5h17M4.5 16.5a7.5 7.5 0 0115 0"/><path d="M9.5 9.4V5.2h5v4.2"/></symbol>
+  <symbol id="i-cone" viewBox="0 0 24 24"><path d="M12 3.5L18.5 19h-13z"/><path d="M3.5 19h17M9.3 11.5h5.4"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 20.5V5.5a2 2 0 012-2h7a2 2 0 012 2v15"/><path d="M15.5 10h3a2 2 0 012 2v8.5M3 20.5h18"/><path d="M8 7.5h.01M12 7.5h.01M8 11.5h.01M12 11.5h.01M8 15.5h.01M12 15.5h.01"/></symbol>
+</svg>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="hdr-logo" href="#top" aria-label="警備ONE予約">
+      <img class="word" src="assets/logo-wordmark-dog.png" alt="警備ONE" width="560" height="103">
+      <span class="hdr-yk">予約</span>
+    </a>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== ヒーロー ===== -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="balloons" aria-hidden="true">
+    <i class="balloon hero-balloon--main"></i>
+    <i class="balloon balloon--round hero-balloon--dot"></i>
+  </div>
+
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1 class="copy-h1"><img src="assets/yoyaku-copy-head.webp" alt="工事現場の警備依頼が、アプリでかんたん・スピーディーに" width="1451" height="279" fetchpriority="high"></h1>
+      <p class="copy-lead"><img src="assets/yoyaku-copy-lead.webp" alt="警備会社の検索・空き状況の確認・予約・契約まで、すべてアプリで完結。" width="1031" height="110" fetchpriority="high"></p>
+    </div>
+
+    <ul class="copy-cards">
+      <li><img src="assets/yoyaku-copy-card-aki.webp" alt="空き状況の確認" width="297" height="250" loading="eager"></li>
+      <li><img src="assets/yoyaku-copy-card-yoyaku.webp" alt="予約・仮押え" width="296" height="250" loading="eager"></li>
+      <li><img src="assets/yoyaku-copy-card-keiyaku.webp" alt="新規契約（アプリで完結）" width="295" height="250" loading="eager"></li>
+      <li><img src="assets/yoyaku-copy-card-houkoku.webp" alt="報告書の確認" width="296" height="250" loading="eager"></li>
+    </ul>
+
+    <div class="phones">
+      <div class="ph ph--main">
+        <img src="assets/yoyaku-hero-phone.webp" alt="警備ONE予約の画面。エリアで警備会社をさがし、あすからの1週間の空きを見る" width="800" height="1546" fetchpriority="high">
+      </div>
+      <div class="ph ph--sub" aria-hidden="true">
+        <img src="assets/yoyaku-ss-today.webp" alt="" width="800" height="1456" loading="eager">
+      </div>
+      <img class="hero-dog" src="assets/mascot-point.webp" alt="" width="240" height="271" loading="eager">
+    </div>
+
+    <div class="hero-rest">
+      <span class="lockup">
+        <img src="assets/logo-wordmark-dog.png" alt="警備ONE" width="560" height="103">
+        <span class="yk">予約</span>
+      </span>
+
+      <div class="dl">
+        <a class="badge" href="https://apps.apple.com/jp/app/id6838675924"><img src="assets/btn-appstore.webp" alt="App Store からダウンロード" width="934" height="305"></a>
+        <a class="badge" href="https://play.google.com/store/apps/details?id=jp.keibione.yoyaku"><img src="assets/btn-googleplay.webp" alt="Google Play で手に入れよう" width="944" height="305"></a>
+      </div>
+
+    </div>
+
+    <a class="hero-video" href="#video"><img src="assets/yoyaku-video.webp" alt="使い方・機能紹介 動画でわかる！" width="1860" height="514" loading="eager"></a>
+
+    <p class="hero-note"><img src="assets/yoyaku-note.webp" alt="無料。iPhone・Android 対応。登録は電話番号とSMS認証だけ。" width="1996" height="256" loading="eager"></p>
+  </div>
+
+</section>
+
+<!-- ===== 動画 ===== -->
+<section class="sec sec--white" id="video">
+  <div class="wv wv--white" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V46c180-34 300 22 480 10s300-46 480-26 300 40 480 22v28H0Z"/></svg></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <h2 class="sr-only">動画でわかる、警備ONE予約</h2>
+      <img class="video-title" src="assets/yoyaku-video-title.webp" width="1974" height="442" loading="lazy"
+           alt="動画でわかる、警備ONE予約">
+      <p>どんなアプリなのか、実際の画面をどう動かすのか。<br class="br-pc">動画でまとめてご覧いただけます。</p>
+    </div>
+
+    <div class="video rise">
+      <video src="https://pub-d54ed0bb90c24fdd993c1ff874b34e38.r2.dev/keibi-one-promo-voice.mp4"
+             poster="assets/video-poster.webp" title="動画でわかる、警備ONE予約"
+             controls preload="none" playsinline></video>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5つの特長（チラシの帯） ===== -->
+<section class="sec sec--sky" id="point">
+  <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V40c200 40 340-30 520-16s280 48 460 26 280-42 460-22v52H0Z"/></svg></div>
+  <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <span class="eyebrow">Point</span>
+      <h2>警備ONE予約で、<span class="mk">できること</span>。</h2>
+    </div>
+
+    <ul class="points">
+      <li class="point rise">
+        <span class="point-ic"><svg class="ic" aria-hidden="true"><use href="#i-cal-check"></use></svg></span>
+        <b>空き状況を<br>すぐ確認</b>
+        <p>エリアや日程を選ぶだけで、対応可能な警備会社をチェック。</p>
+      </li>
+      <li class="point rise">
+        <span class="point-ic"><svg class="ic" aria-hidden="true"><use href="#i-tap"></use></svg></span>
+        <b>そのまま<br>オンライン予約</b>
+        <p>電話やFAXに頼らず、必要な警備をスムーズに依頼。</p>
+      </li>
+      <li class="point rise">
+        <span class="point-ic"><svg class="ic" aria-hidden="true"><use href="#i-doc-check"></use></svg></span>
+        <b>報告書・履歴も<br>確認</b>
+        <p>予約後のやり取りや報告確認もアプリで完結。</p>
+      </li>
+      <li class="point rise">
+        <span class="point-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock24"></use></svg></span>
+        <b>24時間<br>いつでも対応</b>
+        <p>時間を選ばず、必要なときにすぐ予約。</p>
+      </li>
+      <li class="point rise">
+        <span class="point-ic"><svg class="ic" aria-hidden="true"><use href="#i-hands"></use></svg></span>
+        <b>新規契約も<br>アプリで完結</b>
+        <p>初回の契約手続きもアプリ上でスムーズに完結。</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== アプリについて ===== -->
+<section class="sec sec--white" id="about">
+  <div class="wv wv--white" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V46c180-34 300 22 480 10s300-46 480-26 300 40 480 22v28H0Z"/></svg></div>
+  <div class="wrap">
+    <div class="about rise">
+      <img class="about-icon" src="assets/icon-yoyaku.png" alt="" width="500" height="500" loading="lazy">
+      <span class="eyebrow">About</span>
+      <h2 style="margin-top:12px;font-size:clamp(23px,3.6vw,36px)">警備ONE予約って、<br>どんなアプリ？</h2>
+      <div class="about-body">
+        <p>道路工事や建設現場など、<strong>交通誘導が必要な場面で使う警備の予約アプリ</strong>です。警備会社をさがすところから、空き状況の確認、予約・変更・キャンセル、そして現場が終わったあとの報告書の確認まで、スマートフォンひとつで行えます。</p>
+        <p>空いているかどうかを電話で聞いて、折り返しを待つ。依頼書をFAXで送る。報告書が届くのを待つ。そうしたやりとりを、まとめてアプリの中に入れました。</p>
+        <p>取引のある警備会社が複数あっても、<strong>ひとつのアカウント</strong>で予約も報告書もまとめて管理できます。</p>
+      </div>
+      <p class="about-close">現場を止めない。<br class="br-pc">手配で待たせない。<br>それが、警備ONE予約です。</p>
+    </div>
+
+    <ul class="who rise">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-helmet"></use></svg>建設現場の監督・担当者の方</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-cone"></use></svg>道路工事・インフラ工事の方</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-building"></use></svg>警備を手配する立場の方</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== アプリの画面 ===== -->
+<section class="sec sec--sky" id="screens">
+  <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V42c190 40 320-26 500-12s300 48 480 26 280-42 460-24v48H0Z"/></svg></div>
+  <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <span class="eyebrow">Screens</span>
+      <h2>こんな画面で、使います。</h2>
+      <p>実際のアプリの画面です。はじめての方でも、迷わず進めるようにつくりました。</p>
+    </div>
+
+    <div class="shots">
+      <div class="shot rise">
+        <div>
+          <span class="shot-num">01</span>
+          <h3>取引先と、あすの空きが<br class="br-pc">並んで見える</h3>
+          <p>取引のある警備会社が一覧に並び、それぞれの「あすの空き」が昼・夜で表示されます。そのまま空き状況カレンダーを開いて、先の予定も確かめられます。複数の現場をまとめて新規予約することもできます。</p>
+          <div class="shot-tags"><span>取引先一覧</span><span>あすの空き</span><span>複数新規予約</span></div>
+        </div>
+        <div class="shot-art"><img src="assets/yoyaku-ss-aki.webp" alt="取引先一覧の画面。警備会社ごとに、あすの昼・夜の空き人数が並ぶ" width="800" height="1457" loading="lazy"></div>
+      </div>
+
+      <div class="shot rise">
+        <div>
+          <span class="shot-num">02</span>
+          <h3>今日の現場が、<br class="br-pc">ひと目でわかる</h3>
+          <p>その日の警備予定が、現場名・時間・集合場所・人数まで並びます。日付を横に送れば、ひと月分の予定も確認できます。警備会社への電話も、予約の詳細も、この画面から開けます。</p>
+          <div class="shot-tags"><span>本日の予定</span><span>月間予定</span><span>集合場所</span></div>
+        </div>
+        <div class="shot-art"><img src="assets/yoyaku-ss-today.webp" alt="本日の予定の画面。現場名、時間、集合時間、集合場所、人数が並ぶ" width="800" height="1456" loading="lazy"></div>
+      </div>
+
+      <div class="shot rise">
+        <div>
+          <span class="shot-num">03</span>
+          <h3>単価と取引条件を、<br class="br-pc">予約の前に確認</h3>
+          <p>その警備会社との基本的な料金や約束ごとを、予約する前に確認できます。平日と休日、昼と夜、一般と資格者。条件を見くらべたうえで、希望に合う警備会社を選べます。</p>
+          <div class="shot-tags"><span>単価・条件</span><span>現場見積</span><span>契約書類</span></div>
+        </div>
+        <div class="shot-art"><img src="assets/yoyaku-ss-price.webp" alt="単価・取引条件の画面。平日と休日、昼と夜、一般と資格者の単価が並ぶ" width="800" height="1481" loading="lazy"></div>
+      </div>
+
+      <div class="shot rise">
+        <div>
+          <span class="shot-num">04</span>
+          <h3>会員証で、<br class="br-pc">警備会社とつながる</h3>
+          <p>会社名・担当者・連絡先をまとめた会員証が、マイページからいつでも開けます。この会員番号を警備会社に伝えて承認を受けると、アプリから予約・キャンセルができるようになります。</p>
+          <div class="shot-tags"><span>会員証</span><span>会員番号</span><span>SMS認証済</span></div>
+        </div>
+        <div class="shot-art"><img src="assets/yoyaku-ss-card.webp" alt="会員証の画面。会社名、担当者名、役職、連絡先、会員番号が並ぶ" width="800" height="1543" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== できること（細かい一覧） ===== -->
+<section class="sec sec--white" id="can">
+  <div class="wv wv--white" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V46c180-34 300 22 480 10s300-46 480-26 300 40 480 22v28H0Z"/></svg></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <span class="eyebrow">Function</span>
+      <h2>主な機能</h2>
+      <p>さがす・予約する・確かめる。警備の手配でやることが、ひととおり入っています。</p>
+    </div>
+    <ul class="can rise">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>警備会社をさがす</b>エリアや条件で検索、現在地から近い順にも並べられます</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>空き状況の確認</b>日勤・夜勤ごとの空きをカレンダーで確認</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>オンライン予約</b>場所・日時・人数を指定して予約。複数日もまとめて依頼できます</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>予約の確認・変更</b>予約内容や集合場所の更新、変更依頼、キャンセルをアプリから</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>図面・写真の添付</b>図面や写真を予約に添付</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>本日の予定・月間予定</b>当日の警備予定やひと月の予定を一覧で確認</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>報告書</b>警備実施後の報告書の確認・承認・PDF表示</span></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span><b>プッシュ通知</b>予約の確定や報告書の到着などをお知らせ</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 使い方 ===== -->
+<section class="sec sec--sky" id="howto">
+  <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V48c180-36 320 20 500 8s300-44 480-24 280 38 460 20v28H0Z"/></svg></div>
+  <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <span class="eyebrow">How to use</span>
+      <h2>はじめかたは、<span class="mk">4ステップ</span>。</h2>
+      <p>アプリを入れてから、最初の予約までの流れです。</p>
+    </div>
+    <ol class="flow">
+      <li class="rise"><span class="flow-n">01</span>
+        <b>アプリを入手する</b>
+        <p>App Store または Google Play からダウンロードします。ダウンロードは無料です。</p></li>
+      <li class="rise"><span class="flow-n">02</span>
+        <b>電話番号で会員登録</b>
+        <p>電話番号とSMS認証で登録します。会社名・ご担当者を入れると、会員証が発行されます。</p></li>
+      <li class="rise"><span class="flow-n">03</span>
+        <b>警備会社と連携する</b>
+        <p>お取引のある警備会社に会員番号をお伝えください。警備会社の承認で連携が完了します。</p></li>
+      <li class="rise"><span class="flow-n">04</span>
+        <b>空きを見て、予約する</b>
+        <p>空き状況を確認して、場所・日時・人数を指定して予約。現場終了後は報告書が届きます。</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== よくある質問 ===== -->
+<section class="sec sec--white" id="faq">
+  <div class="wv wv--white" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V36c200 40 320-26 500-12s300 48 480 26 280-40 460-22v52H0Z"/></svg></div>
+  <div class="wrap">
+    <div class="sec-head rise">
+      <span class="eyebrow">FAQ</span>
+      <h2>はじめる前に。</h2>
+    </div>
+    <div class="faq rise">
+      <details open>
+        <summary>アプリの利用に料金はかかりますか？</summary>
+        <div class="faq-a">アプリのダウンロードは無料です。App Store・Google Play のどちらからでも、無料で入手いただけます。実際の警備にかかる費用は、お取引先の警備会社との契約内容によります。</div>
+      </details>
+      <details>
+        <summary>会員登録には何が必要ですか？</summary>
+        <div class="faq-a">電話番号とSMS認証で登録します。日本国内の携帯電話番号のみに対応しています。</div>
+      </details>
+      <details>
+        <summary>登録しないと使えませんか？</summary>
+        <div class="faq-a">登録しなくても、掲載中の警備会社や空き状況はご覧いただけます。予約をするには、会員登録と、ご利用の警備会社との連携（警備会社による承認）が必要です。</div>
+      </details>
+      <details>
+        <summary>取引のある警備会社が複数あります。</summary>
+        <div class="faq-a">複数の警備会社と連携して、ひとつのアカウントで予約や報告書を管理できます。警備会社ごとにアプリを使い分ける必要はありません。</div>
+      </details>
+      <details>
+        <summary>対応している端末を教えてください。</summary>
+        <div class="faq-a">iPhone は iOS 15.0 以上に対応しています。Android は Google Play からご利用いただけます。対応状況の詳細は、各ストアの記載をご確認ください。</div>
+      </details>
+      <details>
+        <summary>警備会社として掲載されたいのですが。</summary>
+        <div class="faq-a">警備ONE への加盟をご検討の警備会社さまは、<a href="./">警備ONE のご案内ページ</a>からお問い合わせください。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ダウンロード（チラシの一番下の帯） ===== -->
+<section class="cta" id="download">
+  <div class="wrap">
+    <img class="cta-icon" src="assets/icon-yoyaku.png" alt="" width="500" height="500" loading="lazy">
+    <span class="eyebrow" style="color:#BFDCFF">Download</span>
+    <h2 style="margin-top:12px">警備の予約を、<br class="br-pc">もっと<span class="y">スマート</span>に。</h2>
+    <p>iPhone・Android どちらにも対応。<br class="br-pc">まずはダウンロードして、空き状況を見るところから。</p>
+    <div class="dl">
+      <a class="badge" href="https://apps.apple.com/jp/app/id6838675924"><img src="assets/btn-appstore.webp" alt="App Store からダウンロード" width="934" height="305"></a>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=jp.keibione.yoyaku"><img src="assets/btn-googleplay.webp" alt="Google Play で手に入れよう" width="944" height="305"></a>
+    </div>
+    <p class="cta-note">警備ONE のサービス全体については <a href="./">こちらのご案内</a>をご覧ください。</p>
+  </div>
+  <img class="cta-mascot" src="assets/mascot-cheer.webp" alt="" width="240" height="263" loading="lazy">
+  <div class="skyline" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120V74h48V52h26V74h34V36h30V74h40V58h52V74h30V30h28V74h44V60h38V74h40V44h30V74h46V62h34V74h40V34h28V74h42V56h36V74h38V40h30V74h44V62h32V74h42V48h30V74h40V66h36V74h40V38h28V74h44V58h34V74h40V50h40V74h30V64h44V74h30V38h48V74h34V56h40V74h30V120H0Z"/></svg>
+  </div>
+</section>
+
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div>
+      <div class="ft-logo"><img src="assets/logo-wordmark-light.webp" alt="警備ONE" width="800" height="163"></div>
+      <small>警備ONE予約 ／ 提供：ORIXIA Inc.</small>
+    </div>
+    <div class="ft-links">
+      <a href="./">警備ONEについて</a>
+      <a href="https://app.keibi-one.jp/supervisor/legal/terms.html">利用規約</a>
+      <a href="https://app.keibi-one.jp/supervisor/legal/privacy.html">プライバシーポリシー</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+
+  /* ヘッダー。少しスクロールしたら線と影をつける */
+  var hdr = document.getElementById('hdr');
+  function onScroll(){ if (hdr) hdr.classList.toggle('is-stuck', window.scrollY > 10); }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* スクロールでふわっと出す。同じ並びのものは少しずつ遅らせる */
+  var rise = [].slice.call(document.querySelectorAll('.rise'));
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -10% 0px', threshold:0.08});
+    rise.forEach(function(el){
+      var sibs = el.parentNode ? [].slice.call(el.parentNode.children).filter(function(n){ return n.classList && n.classList.contains('rise'); }) : [el];
+      var i = sibs.indexOf(el);
+      el.style.transitionDelay = (Math.min(i < 0 ? 0 : i, 5) * 80) + 'ms';
+      io.observe(el);
+    });
+  } else {
+    rise.forEach(function(el){ el.classList.add('is-in'); });
+  }
+})();
+</script>
+
+</body>
+</html>
