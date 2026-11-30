@@ -364,6 +364,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .about-close-art,.about-close-sp{display:none;width:100%;height:auto;margin:clamp(24px,3.2vw,38px) auto 0}
 @media (min-width:960px){.about-close-art{display:block}}
 @media (max-width:959px){.about-close-sp{display:block;max-width:420px}}
+/* はじめかたも、いただいた版下の絵。パソコンと携帯で絵を分ける */
+#howto .sec-head,#howto .flow{display:none}
+.howto-pc,.howto-sp{display:none;width:100%;height:auto;margin:0 auto}
+@media (min-width:960px){.howto-pc{display:block}}
+@media (max-width:959px){.howto-sp{display:block;max-width:520px}}
 
 /* ===== アプリの画面 ===== */
 .shots{display:grid;gap:clamp(44px,6vw,76px)}
@@ -714,6 +719,9 @@ ul,ol{margin:0;padding:0;list-style:none}
   <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V48c180-36 320 20 500 8s300-44 480-24 280 38 460 20v28H0Z"/></svg></div>
   <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
   <div class="wrap">
+    <img class="howto-pc rise" src="assets/yoyaku-howto-pc.webp" width="1973" height="698" loading="lazy"
+         alt="はじめかたは、4ステップ。1 アプリを入手する／2 電話番号で会員登録／3 警備会社と連携する／4 空きを見て、予約する">
+    <img class="howto-sp rise" src="assets/yoyaku-howto-sp.webp" width="963" height="1491" loading="lazy" alt="">
     <div class="sec-head rise">
       <span class="eyebrow">How to use</span>
       <h2>はじめかたは、<span class="mk">4ステップ</span>。</h2>
