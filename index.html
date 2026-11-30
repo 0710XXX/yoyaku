@@ -350,6 +350,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .about-body{margin-top:22px}
 .about-body p{margin-top:1.05em;text-align:left;font-size:15px}
 .about-body p:first-child{margin-top:0}
+/* 本文は、意味の切れ目でしか改行しない */
+.about-body .nb{display:inline-block}
 .about-close{margin-top:1.7em;font-family:var(--f-disp);font-weight:700;color:var(--ink);
   font-size:clamp(16px,1.6vw,21px);line-height:1.85}
 .who{display:grid;gap:12px;margin-top:clamp(26px,3.4vw,38px)}
@@ -610,9 +612,9 @@ ul,ol{margin:0;padding:0;list-style:none}
       <img class="about-title" src="assets/yoyaku-about-title.webp" width="1371" height="529" loading="lazy"
            alt="警備ONE予約って、どんなアプリ？">
       <div class="about-body">
-        <p>道路工事や建設現場など、<strong>交通誘導が必要な場面で使う警備の予約アプリ</strong>です。警備会社をさがすところから、空き状況の確認、予約・変更・キャンセル、そして現場が終わったあとの報告書の確認まで、スマートフォンひとつで行えます。</p>
-        <p>空いているかどうかを電話で聞いて、折り返しを待つ。依頼書をFAXで送る。報告書が届くのを待つ。そうしたやりとりを、まとめてアプリの中に入れました。</p>
-        <p>取引のある警備会社が複数あっても、<strong>ひとつのアカウント</strong>で予約も報告書もまとめて管理できます。</p>
+        <p><span class="nb">道路工事や建設現場など、</span><span class="nb"><strong>交通誘導が必要な場面で使う</strong></span><span class="nb"><strong>警備の予約アプリ</strong>です。</span><span class="nb">警備会社をさがすところから、</span><span class="nb">空き状況の確認、</span><span class="nb">予約・変更・キャンセル、</span><span class="nb">そして現場が終わったあとの</span><span class="nb">報告書の確認まで、</span><span class="nb">スマートフォンひとつで行えます。</span></p>
+        <p><span class="nb">空いているかどうかを電話で聞いて、</span><span class="nb">折り返しを待つ。</span><span class="nb">依頼書をFAXで送る。</span><span class="nb">報告書が届くのを待つ。</span><span class="nb">そうしたやりとりを、</span><span class="nb">まとめてアプリの中に入れました。</span></p>
+        <p><span class="nb">取引のある警備会社が複数あっても、</span><span class="nb"><strong>ひとつのアカウント</strong>で予約も報告書も</span><span class="nb">まとめて管理できます。</span></p>
       </div>
       <p class="about-close">現場を止めない。<br class="br-pc">手配で待たせない。<br>それが、警備ONE予約です。</p>
     </div>
