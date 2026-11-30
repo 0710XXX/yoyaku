@@ -369,12 +369,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .howto-pc,.howto-sp{display:none;width:100%;height:auto;margin:0 auto}
 @media (min-width:960px){.howto-pc{display:block}}
 @media (max-width:959px){.howto-sp{display:block;max-width:520px}}
-/* 主な機能も版下の絵（いまはパソコン版だけ。携帯版は一覧のまま） */
-.can-pc{display:none;width:100%;height:auto;margin:0 auto}
-@media (min-width:960px){
-  .can-pc{display:block}
-  #can .sec-head,#can .can{display:none}
-}
+/* 主な機能も版下の絵。パソコンと携帯で絵を分ける */
+#can .sec-head,#can .can{display:none}
+.can-pc,.can-sp{display:none;width:100%;height:auto;margin:0 auto}
+@media (min-width:960px){.can-pc{display:block}}
+@media (max-width:959px){.can-sp{display:block;max-width:520px}}
 
 /* ===== アプリの画面 ===== */
 .shots{display:grid;gap:clamp(44px,6vw,76px)}
@@ -704,6 +703,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   <div class="wrap">
     <img class="can-pc rise" src="assets/yoyaku-can-pc.webp?v=2" width="1705" height="865" loading="lazy"
          alt="主な機能。警備会社をさがす／空き状況の確認／オンライン予約／予約の確認・変更／図面・写真の添付／本日の予定・月間予定／報告書／プッシュ通知">
+    <img class="can-sp rise" src="assets/yoyaku-can-sp.webp" width="921" height="1627" loading="lazy" alt="">
     <div class="sec-head rise">
       <span class="eyebrow">Function</span>
       <h2>主な機能</h2>
