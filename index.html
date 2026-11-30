@@ -334,6 +334,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .point b{display:block;font-family:var(--f-disp);font-weight:900;color:var(--ink);
   font-size:clamp(16px,1.5vw,18.5px);line-height:1.5}
 .point p{margin-top:10px;font-size:13px;line-height:1.8;color:var(--ink-2)}
+/* パソコン版のPOINTは、いただいた版下の絵1枚。携帯版は上の組みのまま */
+.point-pc{display:none}
+@media (min-width:960px){
+  .point-pc{display:block;width:100%;height:auto}
+  #point .sec-head,#point .points{display:none}
+}
 
 /* ===== アプリについて ===== */
 .about{max-width:760px;margin:0 auto;text-align:center}
@@ -547,6 +553,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V40c200 40 340-30 520-16s280 48 460 26 280-42 460-22v52H0Z"/></svg></div>
   <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
   <div class="wrap">
+    <img class="point-pc rise" src="assets/yoyaku-point-pc.webp" width="1834" height="651" loading="lazy"
+         alt="警備ONE予約でできること。空き状況をすぐ確認／そのままオンライン予約／報告書・履歴も確認／24時間いつでも対応／新規契約もアプリで完結">
     <div class="sec-head rise">
       <span class="eyebrow">Point</span>
       <h2>警備ONE予約で、<span class="mk">できること</span>。</h2>
