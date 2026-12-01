@@ -374,6 +374,10 @@ ul,ol{margin:0;padding:0;list-style:none}
 .can-pc,.can-sp{display:none;width:100%;height:auto;margin:0 auto}
 @media (min-width:960px){.can-pc{display:block}}
 @media (max-width:959px){.can-sp{display:block;max-width:520px}}
+/* 「こんな画面で、使います。」の見出しも版下の絵 */
+#screens .sec-head{display:none}
+.screens-title{display:block;width:min(100%,820px);height:auto;margin:0 auto}
+@media (max-width:619px){.screens-title{width:100%}}
 
 /* ===== アプリの画面 ===== */
 .shots{display:grid;gap:clamp(44px,6vw,76px)}
@@ -647,6 +651,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   <div class="wv wv--sky" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 80V42c190 40 320-26 500-12s300 48 480 26 280-42 460-24v48H0Z"/></svg></div>
   <div class="balloons" aria-hidden="true"><i class="balloon sky-balloon--a"></i><i class="balloon balloon--b sky-balloon--b"></i></div>
   <div class="wrap">
+    <img class="screens-title rise" src="assets/yoyaku-screens-title.webp" width="1573" height="502" loading="lazy"
+         alt="こんな画面で、使います。実際のアプリの画面です。はじめての方でも、迷わず進めるようにつくりました。">
     <div class="sec-head rise">
       <span class="eyebrow">Screens</span>
       <h2>こんな画面で、使います。</h2>
